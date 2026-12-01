@@ -53,6 +53,7 @@ textarea,input,select{font:inherit;color:var(--ink)}
 .hero h1{color:#fff;text-shadow:0 2px 12px rgba(91,42,58,.35)}
 .hero .date{opacity:.95;font-weight:700;font-size:14px;margin-top:4px}
 .hero .motto{font-family:Caveat,cursive;font-size:22px;margin-top:2px;opacity:.95}
+.iconbtn.spicy{font-size:20px;line-height:1}
 .hero .iconbtn{background:rgba(255,255,255,.25);color:#fff;box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .us{position:relative;z-index:2;display:flex;align-items:center;gap:16px;margin-top:16px}
 .polaroid{background:#fff;padding:8px 8px 26px;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.22);position:relative;transform:rotate(-3deg);flex:none}
@@ -595,9 +596,9 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function sessionFlag(k){try{if(localStorage.getItem(k))return true;localStorage.setItem(k,'1');}catch(e){}return false;}
 function setBadge(n){var b=$('loveBadge');if(n>0){b.textContent=n;b.classList.remove('hidden');}else b.classList.add('hidden');}
 function topbar(title,sub){
-  return '<div class="topbar"><div><h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div><button class="iconbtn" data-gear>'+I.gear+'</button></div>';
+  return '<div class="topbar"><div><h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div><div class="row" style="gap:8px;flex:none"><button class="iconbtn spicy" data-spicy aria-label="After Dark">🌶️</button><button class="iconbtn" data-gear>'+I.gear+'</button></div></div>';
 }
-function wireGear(){document.querySelectorAll('[data-gear]').forEach(function(g){g.onclick=renderSettings;});}
+function wireGear(){document.querySelectorAll('[data-gear]').forEach(function(g){g.onclick=renderSettings;});document.querySelectorAll('[data-spicy]').forEach(function(g){g.onclick=function(){AD.open();};});}
 document.querySelectorAll('nav.tabs button').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-tab'));};});
 function setNav(tab){document.querySelectorAll('nav.tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===tab);});}
 function go(tab){
@@ -662,7 +663,7 @@ function renderHome(){
   var keyWarn = !b.hasAiKey ? '<div class="card sticky">'+tape(1)+'<div class="eyebrow">Almost ready</div>'+(b.canSetKey?'Your companion needs its AI key before it can talk. <div style="margin-top:10px"><button class="btn" id="goKey">Add it in Settings</button></div>':'Your companion is still waking up. John is finishing the setup, and everything else already works.')+'</div>' : '';
   v.innerHTML =
     '<div class="hero"><div class="sun"></div>'+hills+
-      '<div class="row1"><div><h1>'+esc(greetFor())+',<br>'+esc(nm(b.me))+'</h1><div class="date">'+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</div><div class="motto">🍋 making lemonade together</div></div><button class="iconbtn" data-gear>'+I.gear+'</button></div>'+
+      '<div class="row1"><div><h1>'+esc(greetFor())+',<br>'+esc(nm(b.me))+'</h1><div class="date">'+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</div><div class="motto">🍋 making lemonade together</div></div><div class="row" style="gap:8px;flex:none"><button class="iconbtn spicy" data-spicy aria-label="After Dark">🌶️</button><button class="iconbtn" data-gear>'+I.gear+'</button></div></div>'+
       '<div class="us"><button class="polaroid" id="usPhoto">'+tape(0)+(b.photoId?'<img id="usImg" alt="">':'<div class="ph">Tap to add a photo of you two</div>')+'<div class="cap">'+esc(nm('john'))+' &amp; '+esc(nm('heidi'))+'</div></button>'+
         '<div>'+(dt?'<div class="days">'+dt.toLocaleString()+'</div><div class="dayslbl">days together</div>':'<button class="dayslbl" id="setAnn" style="text-align:left;color:#fff">Add the day your story began →</button>')+
         '<div class="streaks">'+streakChips+'</div></div></div>'+

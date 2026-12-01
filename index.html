@@ -810,7 +810,7 @@ AD.view=function(x){
     (x.type==='note'?'<h3>'+esc(x.title||'')+'</h3><div class="ad-text">'+esc(x.text).replace(/\n/g,'<br>')+'</div>':'<span class="spinner"></span>')+'</div></div>');
   $('adVx').onclick=function(){var v=$('adV');if(v){var m=v.querySelector('video');if(m)m.pause();v.remove();}};
   $('adVm').onclick=function(){if($('adDel')){$('adDel').remove();return;}$('adV').insertAdjacentHTML('beforeend','<button class="ad-dellink" id="adDel">Remove this from After Dark</button>');
-  $('adDel').onclick=function(){if(!confirm('Remove this from After Dark? It goes to the Drive trash, where it can be recovered for 30 days.'))return;AD.call('api_vaultDelete',x.id).then(function(items){AD.items=items;AD.drawGrid();toast('Removed');}).catch(function(e){if(String(e.message)!=='Locked')toast(errMsg(e));});};};
+  $('adDel').onclick=function(){if(!confirm('Remove this from After Dark? It won\'t be deleted: it moves to your Removed folder, which is also kept on your D: drive.'))return;AD.call('api_vaultDelete',x.id).then(function(items){AD.items=items;AD.drawGrid();toast('Moved to Removed');}).catch(function(e){if(String(e.message)!=='Locked')toast(errMsg(e));});};};
   if(x.type!=='note'){
     var show=function(u){var b=$('adVb');if(!b)return;b.innerHTML=x.type==='video'?'<video src="'+u+'" controls playsinline autoplay></video>':'<img src="'+u+'" alt="">';};
     if(AD.urls[x.id]){show(AD.urls[x.id]);return;}

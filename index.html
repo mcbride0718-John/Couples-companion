@@ -415,6 +415,37 @@ nav.tabs button.on:after{content:"";position:absolute;bottom:-4px;width:5px;heig
 .qcard{background:linear-gradient(135deg,#fff7ec,#fde3cf)}
 .levelring{position:absolute;inset:-10px;border-radius:50%;border:4px solid rgba(210,69,95,.45);transform:scale(1);transition:transform .08s linear;pointer-events:none}
 .rectime{font-weight:800;color:#b23a52;font-size:14px;text-align:center;margin-top:6px;min-height:18px}
+.tlbar{display:flex;gap:8px;align-items:center;margin:0 0 10px}.tlbar .tlsearch{flex:1;margin:0}
+.yearchips{flex-wrap:nowrap!important;overflow-x:auto;margin:0 -16px;padding:2px 16px 12px}
+.yearchips .cnt{opacity:.6;font-weight:800;font-size:12px;margin-left:2px}
+.yearsec{margin-bottom:12px}
+.yearhead{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"dot y ph chev" "dot n ph chev" "peek peek peek peek";column-gap:10px;align-items:center;width:100%;text-align:left;background:#fffdf8;border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.yearsec.open .yearhead{background:linear-gradient(135deg,#fff3dd,#fde3cf)}
+.yh-dot{grid-area:dot;width:16px;height:16px;border-radius:50%;background:var(--lemon);box-shadow:0 0 0 4px var(--cream),0 0 10px rgba(245,200,75,.8)}
+.yh-y{grid-area:y;font-family:Fraunces,serif;font-weight:650;font-size:26px;color:var(--deep);line-height:1.1}
+.yh-n{grid-area:n;font-size:13px;font-weight:800;color:var(--muted)}
+.yh-ph{grid-area:ph;width:50px;height:50px;border-radius:10px;background:#f3e3d0 center/cover;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.yh-chev{grid-area:chev;font-size:20px;color:var(--accent)}
+.yh-peek{grid-area:peek;margin-top:6px;font-size:14px;color:var(--ink);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yearsec .tl{margin-top:14px}
+.mophotos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}
+.mph{aspect-ratio:1;border-radius:8px;background:#f3e3d0 center/cover;display:grid;place-items:center;position:relative}
+.mph b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(60,30,30,.45);color:#fff;border-radius:8px;font-size:18px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mgph{aspect-ratio:1;border-radius:10px;background:#f3e3d0 center/cover;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.lightbox{position:fixed;inset:0;z-index:200;background:rgba(25,12,16,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 14px 20px;gap:12px}
+.lightbox .lbx{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center}
+.lightbox .lbimg{flex:1;display:grid;place-items:center;width:100%;min-height:0;color:#fff}
+.lightbox .lbimg img{max-width:100%;max-height:68vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lightbox .lbcap{width:100%;max-width:520px;color:#fff;text-align:center}
+.lightbox .lbcap .field{background:rgba(255,255,255,.95)}
+.lightbox .lbnav{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:520px;color:#fff}
+.lightbox .lbnav .muted{color:#e9d8cf}
+.lightbox .lbdel{color:#ffc9bd}
+.pmlist{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:52vh;overflow:auto}
+.pmrow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.upbar{height:12px;border-radius:999px;background:rgba(233,160,59,.2);overflow:hidden;margin-top:14px}
+.upbar span{display:block;height:100%;width:2%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px;transition:width .5s}
 .storyhero{background:linear-gradient(135deg,#fff7ec,#fde3cf)}
 .lettershow{background:#fffdf7;border-radius:10px;padding:24px 20px;box-shadow:var(--shadow);position:relative;animation:unfold .6s ease}
 @keyframes unfold{from{transform:scaleY(.2) translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -597,7 +628,7 @@ function start(){
   api('api_boot').then(function(b){
     var same=shownBoot&&JSON.stringify(b)===bc;cacheWrite('api_boot',[],b);
     S.boot=b; applySeason();
-    if(shownBoot){setBadge(b.unseenNotes);if(!same&&S.tab==='home'&&!S.chat&&!S.rec&&!document.querySelector('.sheet.show'))go('home');setTimeout(function(){VAULT.resumeAll(true);},4000);nightNudge();return;}
+    if(shownBoot){setBadge(b.unseenNotes);if(!same&&S.tab==='home'&&!S.chat&&!S.rec&&!document.querySelector('.sheet.show'))go('home');setTimeout(function(){VAULT.resumeAll(true);},4000);setTimeout(UPL.resume,9000);nightNudge();return;}
     setTimeout(function(){VAULT.resumeAll(true);},4000);
     if(!b.settings.onboarded){renderOnboarding(0);return;}
     setBadge(b.unseenNotes);
@@ -1023,9 +1054,9 @@ function renderStory(){
   v.innerHTML=topbar('Our Story','The McBride memoir, written together')+
     '<div class="card storyhero">'+tape(2)+'<div class="eyebrow">'+I.route+' How we got here</div>'+
       '<div class="q" style="margin-bottom:12px">Tell me your story, and I\'ll ask the questions that bring the memories back.</div>'+
-      '<div class="row"><button class="btn" id="sTell">'+I.mic+' Tell our story</button><button class="btn soft" id="sTogether">👫 Remember together</button><button class="btn soft" id="sAdd">'+I.plus+' Add a moment</button></div>'+
+      '<div class="row"><button class="btn" id="sTell">'+I.mic+' Tell our story</button><button class="btn soft" id="sTogether">👫 Remember together</button><button class="btn soft" id="sAdd">'+I.plus+' Add a moment</button></div><div class="row" style="margin-top:8px"><button class="btn soft" id="sUpload">⬆️ Upload a recording</button><button class="btn soft" id="sPhotos">'+I.photo+' Add photos</button></div>'+
       '<div style="margin-top:6px"><button class="btn ghost small" id="sFresh">Start a fresh session</button></div></div>'+
-    '<div id="vaultBox"></div>'+
+    '<div id="vaultBox"></div><div id="uplBox"></div>'+
     '<div class="seg"><button id="segT" class="'+(S.storyView!=='family'?'on':'')+'">📖 Timeline</button><button id="segF" class="'+(S.storyView==='family'?'on':'')+'">🌳 Our Family</button></div>'+
     '<div id="tline"><div class="empty"><span class="spinner"></span></div></div>';
   $('segT').onclick=function(){S.storyView='timeline';renderStory();};
@@ -1034,7 +1065,10 @@ function renderStory(){
   $('sFresh').onclick=function(){unlockAudio();startRecorder('solo',null,true);};
   $('sTogether').onclick=function(){unlockAudio();startRecorder('together');};
   $('sAdd').onclick=function(){openMoment(null);};
+  $('sUpload').onclick=UPL.pick;
+  $('sPhotos').onclick=function(){if(!(S.moments||[]).length&&!confirm('There are no moments yet. Start a new moment with your photos?'))return;addPhotosFlow();};
   VAULT.sessions().then(VAULT.drawCards);
+  setTimeout(UPL.resume,1500);
   if(S.storyView==='family'){renderFamily();return;}
   swr('api_story',[]).then(function(r){
     var box=$('tline');if(!box)return;
@@ -1042,25 +1076,224 @@ function renderStory(){
     var recById={};S.recordings.forEach(function(x){recById[x.id]=x;});
     if(!ms.length&&S.recordings.length){box.innerHTML='<div class="sectionhead"><span class="hand">Our voices</span></div>';S.recordings.forEach(function(r,i){box.appendChild(recCard(r,i));});return;}
     if(!ms.length){box.innerHTML='<div class="card empty">'+tape(0)+'<div class="big">📖</div><div class="serif">Every love story has a first chapter</div>Tap <b>Tell our story</b> and just start talking: how you met, when you married, where life took you. I\'ll write it down and ask about the rest. '+esc(nm(p))+' can add to it from '+(p==='heidi'?'her':'his')+' phone too.</div>';return;}
-    var tl=document.createElement('div');tl.className='tl';var lastYr=null;
-    ms.forEach(function(m,i){
-      var yr=/^\d{4}/.test(m.sortKey||'')&&m.sortKey.slice(0,4)!=='9999'?m.sortKey.slice(0,4):'Somewhere along the way';
-      if(yr!==lastYr){var y=document.createElement('div');y.className='yr';y.textContent=yr;tl.appendChild(y);lastYr=yr;}
-      var c=document.createElement('button');c.className='card mo';
-      var det=m.details||'';var short=det.length>260?det.slice(0,260)+'…':det;
-      c.innerHTML=tape(i,i%2?'r':'l')+(m.when?'<div class="when">'+esc(m.when)+'</div>':'')+'<div class="ttl">'+esc(m.title)+'</div>'+(m.place?'<div class="pl">📍 '+esc(m.place)+'</div>':'')+(short?'<div class="det">'+esc(short)+'</div>':'')+
-        '<div class="by">Added by '+esc(nm(m.addedBy))+(m.updatedBy&&m.updatedBy!==m.addedBy?' · added to by '+esc(nm(m.updatedBy)):'')+'</div>'+
-        ((m.recordings||[]).filter(function(id){return recById[id];}).length?'<div class="recchips">'+(m.recordings||[]).filter(function(id){return recById[id];}).map(function(id){var r=recById[id];return '<span class="chip recchip" data-r="'+id+'">'+I.play+' '+esc(recWho(r))+(r.seconds?' · '+fmtDur(r.seconds):'')+'</span>';}).join('')+'</div>':'');
-      c.onclick=function(ev){var rc=ev.target.closest&&ev.target.closest('[data-r]');if(rc){ev.stopPropagation();openRecording(recById[rc.getAttribute('data-r')]);return;}openMoment(m);};
-      tl.appendChild(c);
-    });
-    box.innerHTML='';box.appendChild(tl);
-    if(S.recordings.length){
-      var h=document.createElement('div');h.className='sectionhead';h.innerHTML='<span class="hand">Our voices</span><span class="muted small">'+S.recordings.length+' recording'+(S.recordings.length>1?'s':'')+'</span>';box.appendChild(h);
-      S.recordings.forEach(function(r,i){box.appendChild(recCard(r,i));});
-    }
+    drawTimeline();
   }).catch(function(e){$('tline').innerHTML='<div class="card">'+esc(errMsg(e))+'</div>';});
 }
+/* ---------- the timeline, organized by year ---------- */
+function yearOf(m){return /^\d{4}/.test(m.sortKey||'')&&m.sortKey.slice(0,4)!=='9999'?m.sortKey.slice(0,4):'';}
+function storyPrefs(){try{return JSON.parse(localStorage.getItem('cc_story_view')||'{}');}catch(e){return {};}}
+function saveStoryPrefs(p){try{localStorage.setItem('cc_story_view',JSON.stringify(p));}catch(e){}}
+function momentCard(m,i,recById){
+  var c=document.createElement('button');c.className='card mo';
+  var det=m.details||'';var short=det.length>220?det.slice(0,220)+'…':det;
+  var ph=m.photos||[];
+  c.innerHTML=tape(i,i%2?'r':'l')+(m.when?'<div class="when">'+esc(m.when)+'</div>':'')+'<div class="ttl">'+esc(m.title)+'</div>'+(m.place?'<div class="pl">📍 '+esc(m.place)+'</div>':'')+
+    (ph.length?'<div class="mophotos">'+ph.slice(0,4).map(function(p,j){return '<span class="mph" data-th="'+esc(p.thumb||p.id)+'">'+(j===3&&ph.length>4?'<b>+'+(ph.length-3)+'</b>':'')+'</span>';}).join('')+'</div>':'')+
+    (short?'<div class="det">'+esc(short)+'</div>':'')+
+    '<div class="by">Added by '+esc(nm(m.addedBy))+(m.updatedBy&&m.updatedBy!==m.addedBy?' · added to by '+esc(nm(m.updatedBy)):'')+'</div>'+
+    ((m.recordings||[]).filter(function(id){return recById[id];}).length?'<div class="recchips">'+(m.recordings||[]).filter(function(id){return recById[id];}).map(function(id){var r=recById[id];return '<span class="chip recchip" data-r="'+id+'">'+I.play+' '+esc(recWho(r))+(r.seconds?' · '+fmtDur(r.seconds):'')+'</span>';}).join('')+'</div>':'');
+  c.onclick=function(ev){var rc=ev.target.closest&&ev.target.closest('[data-r]');if(rc){ev.stopPropagation();openRecording(recById[rc.getAttribute('data-r')]);return;}openMoment(m);};
+  return c;
+}
+var thumbObs=null;
+function lazyThumbs(root){
+  var els=root.querySelectorAll('[data-th]:not([data-done])');
+  function load(el){el.setAttribute('data-done','1');loadMediaUrl(el.getAttribute('data-th')).then(function(u){el.style.backgroundImage='url('+u+')';}).catch(function(){});}
+  if(!('IntersectionObserver' in window)){els.forEach(load);return;}
+  if(!thumbObs)thumbObs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){thumbObs.unobserve(e.target);load(e.target);}});},{rootMargin:'300px'});
+  els.forEach(function(el){thumbObs.observe(el);});
+}
+function drawTimeline(){
+  var box=$('tline');if(!box)return;
+  var ms=S.moments||[], recs=S.recordings||[];
+  var recById={};recs.forEach(function(x){recById[x.id]=x;});
+  var P=storyPrefs();P.open=P.open||{};
+  var q=(S.storyQ||'').trim().toLowerCase();
+  // group by year
+  var groups={},years=[];
+  ms.forEach(function(m){var y=yearOf(m)||'?';if(!groups[y]){groups[y]=[];years.push(y);}groups[y].push(m);});
+  years.sort(function(a,b){if(a==='?')return 1;if(b==='?')return -1;return P.newest?(b<a?-1:1):(a<b?-1:1);});
+  var many=ms.length>12;
+  var html='<div class="tlbar"><input class="field tlsearch" id="tlQ" placeholder="🔎 Search our story" value="'+esc(S.storyQ||'')+'">'+
+    '<button class="chip" id="tlOrder">'+(P.newest?'Newest first':'Oldest first')+' ⇅</button></div>';
+  if(!q&&years.length>1)html+='<div class="chips yearchips"><button class="chip'+(!S.storyYear?' on':'')+'" data-y="">All years</button>'+years.map(function(y){return '<button class="chip'+(S.storyYear===y?' on':'')+'" data-y="'+y+'">'+(y==='?'?'Not sure when':y)+' <span class="cnt">'+groups[y].length+'</span></button>';}).join('')+'</div>';
+  box.innerHTML=html+'<div id="tlBody"></div><div id="tlVoices"></div>';
+  var body=$('tlBody');
+  if(q){
+    var hits=ms.filter(function(m){return ((m.title||'')+' '+(m.when||'')+' '+(m.place||'')+' '+(m.details||'')+' '+(m.photos||[]).map(function(p){return p.caption||'';}).join(' ')).toLowerCase().indexOf(q)>=0;});
+    if(!hits.length)body.innerHTML='<div class="muted small" style="padding:6px 4px 18px">Nothing in your story mentions "'+esc(S.storyQ)+'" yet.</div>';
+    else{var tl=document.createElement('div');tl.className='tl';hits.forEach(function(m,i){if(!i||yearOf(m)!==yearOf(hits[i-1])){var y=document.createElement('div');y.className='yr';y.textContent=yearOf(m)||'Not sure when';tl.appendChild(y);}tl.appendChild(momentCard(m,i,recById));});body.appendChild(tl);}
+  } else {
+    (S.storyYear?[S.storyYear]:years).forEach(function(y){
+      var list=groups[y]||[];if(!list.length)return;
+      if(P.newest)list=list.slice().reverse();
+      var open=S.storyYear?true:(P.open[y]!==undefined?P.open[y]:!many);
+      var sec=document.createElement('div');sec.className='yearsec'+(open?' open':'');
+      var thumb=null;list.some(function(m){if((m.photos||[]).length){thumb=m.photos[0];return true;}});
+      var head=document.createElement('button');head.className='yearhead';
+      head.innerHTML='<span class="yh-dot"></span><span class="yh-y">'+(y==='?'?'Not sure when':y)+'</span><span class="yh-n">'+list.length+' moment'+(list.length>1?'s':'')+'</span>'+(thumb?'<span class="yh-ph" data-th="'+esc(thumb.thumb||thumb.id)+'"></span>':'')+'<span class="yh-chev">'+(open?'▾':'▸')+'</span>'+
+        (open?'':'<span class="yh-peek">'+list.slice(0,3).map(function(m){return esc(m.title);}).join(' · ')+(list.length>3?' · …':'')+'</span>');
+      head.onclick=function(){if(S.storyYear)return;var P2=storyPrefs();P2.open=P2.open||{};P2.open[y]=!open;saveStoryPrefs(P2);drawTimeline();};
+      sec.appendChild(head);
+      if(open){var tl=document.createElement('div');tl.className='tl';list.forEach(function(m,i){tl.appendChild(momentCard(m,i,recById));});sec.appendChild(tl);}
+      body.appendChild(sec);
+    });
+    if(many&&!S.storyYear)body.insertAdjacentHTML('beforeend','<div style="text-align:center;margin:-4px 0 18px"><button class="btn ghost small" id="tlAll">'+(years.every(function(y){return P.open[y];})?'Fold all years':'Open every year')+'</button></div>');
+  }
+  // our voices: newest few, the rest on request
+  var vb=$('tlVoices');
+  if(recs.length){
+    var showAll=!!S.voicesAll, shown=showAll?recs:recs.slice(0,3);
+    vb.innerHTML='<div class="sectionhead"><span class="hand">Our voices</span><span class="muted small">'+recs.length+' recording'+(recs.length>1?'s':'')+'</span></div>';
+    shown.forEach(function(r,i){vb.appendChild(recCard(r,i));});
+    if(recs.length>3)vb.insertAdjacentHTML('beforeend','<div style="text-align:center;margin:4px 0 14px"><button class="btn soft small" id="vAll">'+(showAll?'Show fewer':'Show all '+recs.length+' recordings')+'</button></div>');
+    if($('vAll'))$('vAll').onclick=function(){S.voicesAll=!S.voicesAll;drawTimeline();};
+  }
+  $('tlQ').oninput=function(){var val=this.value;clearTimeout(S._tq);S._tq=setTimeout(function(){S.storyQ=val;var pos=$('tlQ')&&$('tlQ').selectionStart;drawTimeline();var f=$('tlQ');if(f){f.focus();try{f.setSelectionRange(pos,pos);}catch(e){}}},250);};
+  $('tlOrder').onclick=function(){var P2=storyPrefs();P2.newest=!P2.newest;saveStoryPrefs(P2);drawTimeline();};
+  box.querySelectorAll('.yearchips .chip').forEach(function(b){b.onclick=function(){S.storyYear=b.getAttribute('data-y')||'';drawTimeline();};});
+  if($('tlAll'))$('tlAll').onclick=function(){var P2=storyPrefs(),all=years.every(function(y){return (P2.open||{})[y];});P2.open={};years.forEach(function(y){P2.open[y]=!all;});saveStoryPrefs(P2);drawTimeline();};
+  lazyThumbs(box);
+}
+
+/* ---------- photos on moments ---------- */
+function uploadStoryPhotos(files,status){
+  files=[].slice.call(files||[]).filter(function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name);});
+  var out=[],i=0;
+  return files.reduce(function(ch,f){return ch.then(function(){i++;if(status)status('Adding photo '+i+' of '+files.length+'…');
+    return Promise.all([shrinkImage(f,1600),shrinkImage(f,420)]).then(function(u){
+      return api('api_uploadMedia',u[0],'story photo').then(function(a){mediaCache[a.fileId]=u[0];
+        return api('api_uploadMedia',u[1],'story photo thumb').then(function(b){mediaCache[b.fileId]=u[1];out.push({id:a.fileId,thumb:b.fileId,caption:'',by:S.boot.me,at:new Date().toISOString()});});});
+    }).catch(function(e){toast('One photo could not be added: '+errMsg(e));});});},Promise.resolve()).then(function(){return out;});
+}
+function viewPhoto(list,idx,onChange){
+  var p=list[idx];if(!p)return;
+  var ov=document.createElement('div');ov.className='lightbox';
+  ov.innerHTML='<button class="lbx" aria-label="Close">'+I.x+'</button><div class="lbimg"><span class="spinner"></span></div>'+
+    '<div class="lbcap">'+(onChange?'<input class="field" id="lbCap" placeholder="Add a caption…" value="'+esc(p.caption||'')+'">':esc(p.caption||''))+'</div>'+
+    '<div class="lbnav">'+(idx>0?'<button class="btn soft small" data-d="-1">‹ Back</button>':'<span></span>')+'<span class="muted small">'+(idx+1)+' of '+list.length+'</span>'+(idx<list.length-1?'<button class="btn soft small" data-d="1">Next ›</button>':'<span></span>')+'</div>'+
+    (onChange?'<button class="btn ghost small lbdel">'+I.trash+' Remove this photo from the moment</button>':'');
+  document.body.appendChild(ov);
+  loadMediaUrl(p.id).then(function(u){var b=ov.querySelector('.lbimg');if(b)b.innerHTML='<img src="'+u+'" alt="">';}).catch(function(e){var b=ov.querySelector('.lbimg');if(b)b.textContent=errMsg(e);});
+  function close(){var c=ov.querySelector('#lbCap');if(c&&onChange&&c.value!==(p.caption||'')){p.caption=c.value.slice(0,200);onChange();}ov.remove();}
+  ov.querySelector('.lbx').onclick=close;
+  ov.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){close();viewPhoto(list,idx+(+b.getAttribute('data-d')),onChange);};});
+  var del=ov.querySelector('.lbdel');if(del)del.onclick=function(){if(!confirm('Remove this photo from the moment? (The photo file stays in your Drive.)'))return;list.splice(idx,1);ov.remove();onChange();};
+}
+/* "Add photos" from the top of Our Story: pick photos, then pick the moment they belong to */
+function addPhotosFlow(){
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;
+  inp.onchange=function(){var files=inp.files;if(!files||!files.length)return;pickMomentFor(files);};
+  inp.click();
+}
+function pickMomentFor(files){
+  var ms=(S.moments||[]).slice().reverse();
+  openSheet('<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>Which moment are these from?</h2><button class="iconbtn" id="cX">'+I.x+'</button></div>'+
+    '<p class="muted small" style="margin:0 0 10px">'+files.length+' photo'+(files.length>1?'s':'')+' ready.</p>'+
+    '<button class="btn" id="pmNew" style="width:100%;margin-bottom:12px">'+I.plus+' Start a new moment with them</button>'+
+    '<input class="field" id="pmQ" placeholder="🔎 Find a moment">'+
+    '<div id="pmList" class="pmlist"></div>');
+  $('cX').onclick=closeSheet;
+  function draw(){
+    var q=($('pmQ').value||'').toLowerCase();
+    var list=ms.filter(function(m){return !q||((m.title||'')+' '+(m.when||'')+' '+(m.place||'')).toLowerCase().indexOf(q)>=0;}).slice(0,60);
+    $('pmList').innerHTML=list.length?list.map(function(m){return '<button class="pmrow" data-id="'+esc(m.id)+'"><b>'+esc(m.title)+'</b><span class="muted small">'+esc([m.when,m.place].filter(Boolean).join(' · ')||'date not set')+'</span></button>';}).join(''):'<div class="muted small" style="padding:8px">No moment matches. Start a new one above.</div>';
+    $('pmList').querySelectorAll('.pmrow').forEach(function(b){b.onclick=function(){var m=ms.find(function(x){return x.id===b.getAttribute('data-id');});attach(m);};});
+  }
+  function attach(m){
+    $('sheetBody').innerHTML='<div class="empty"><span class="spinner"></span><div id="pmSt" style="margin-top:10px">Adding photos…</div></div>';
+    uploadStoryPhotos(files,function(t){if($('pmSt'))$('pmSt').textContent=t;}).then(function(add){
+      if(!add.length){closeSheet();return;}
+      if(!m){closeSheet();setTimeout(function(){openMoment({photos:add});},300);return;}
+      var photos=(m.photos||[]).concat(add);
+      return api('api_saveMoment',{id:m.id,title:m.title,when:m.when,place:m.place,details:m.details,photos:photos}).then(function(){
+        closeSheet();toast('📷 Added to "'+m.title+'"');celebrate(10);renderStory();wireGear();});
+    }).catch(function(e){toast(errMsg(e));closeSheet();});
+  }
+  $('pmQ').oninput=draw;$('pmNew').onclick=function(){attach(null);};draw();
+}
+
+/* ---------- uploading a recording you already have ---------- */
+var UPL={};
+UPL.list=function(){try{return JSON.parse(localStorage.getItem('cc_uploads')||'[]');}catch(e){return [];}};
+UPL.save=function(l){try{localStorage.setItem('cc_uploads',JSON.stringify(l));}catch(e){}};
+UPL.drop=function(session){UPL.save(UPL.list().filter(function(x){return x.session!==session;}));};
+UPL.pick=function(){
+  var inp=document.createElement('input');inp.type='file';inp.accept='audio/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.flac,.amr,.3gp,.webm,.aiff';
+  inp.onchange=function(){var f=inp.files&&inp.files[0];if(f)UPL.confirm(f);};
+  inp.click();
+};
+UPL.confirm=function(f){
+  var mode='together';
+  var mb=(f.size/1048576);
+  openSheet('<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>Add a recording</h2><button class="iconbtn" id="cX">'+I.x+'</button></div>'+
+    '<div class="card" style="margin-bottom:12px"><b>'+esc(f.name)+'</b><div class="muted small" id="upLen">'+(mb>=1?mb.toFixed(0)+' MB':Math.max(1,Math.round(f.size/1024))+' KB')+'</div></div>'+
+    '<label class="lbl">Who\'s talking?</label><div class="seg" id="upWho"><button data-m="solo">Just me</button><button data-m="together" class="on">Both of us</button></div>'+
+    '<label class="lbl">What is it about? (optional)</label><input class="field" id="upAbout" placeholder="Our wedding day · Grandpa\'s stories · the move to Hawaii">'+
+    '<p class="muted small">I\'ll save the audio to Drive, write down every word, and add it to Our Story. Long ones take a while: keep Lemonade open on this screen until it\'s done.</p>'+
+    '<button class="btn" id="upGo" style="width:100%">⬆️ Upload and add to our story</button>');
+  $('cX').onclick=closeSheet;
+  var secs=0;try{var a=document.createElement('audio');a.preload='metadata';a.onloadedmetadata=function(){if(isFinite(a.duration)&&a.duration>0){secs=Math.round(a.duration);if($('upLen'))$('upLen').textContent+=' · '+fmtDur(secs);}URL.revokeObjectURL(a.src);};a.src=URL.createObjectURL(f);}catch(e){}
+  $('upWho').querySelectorAll('button').forEach(function(b){b.onclick=function(){mode=b.getAttribute('data-m');$('upWho').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});};});
+  $('upGo').onclick=function(){UPL.run(f,{mode:mode,question:$('upAbout').value.trim(),seconds:secs});};
+};
+UPL.run=function(f,o){
+  openSheet('<div style="text-align:center;padding:10px 4px"><div style="font-size:40px">🎙️</div><h2 style="margin:6px 0">Adding your recording</h2>'+
+    '<div class="upbar"><span id="upFill"></span></div><div id="upSt" class="muted" style="margin-top:10px">Getting ready…</div>'+
+    '<p class="muted small" style="margin-top:14px">Keep Lemonade open on this screen. If it gets interrupted, the uploaded part is saved and it picks up where it left off.</p></div>');
+  var st=function(t,pct){if($('upSt'))$('upSt').textContent=t;if(pct!=null&&$('upFill'))$('upFill').style.width=Math.round(pct)+'%';};
+  keepAwake(true);UPL.busy=true;
+  var id,chunk;
+  api('api_uploadStart',{name:f.name,mime:f.type,size:f.size,seconds:o.seconds,mode:o.mode,question:o.question}).then(function(r){
+    id=r.id;chunk=r.chunk;
+    function send(off,tries){
+      if(off>=f.size)return Promise.resolve();
+      st('Uploading… '+Math.round(off/1048576)+' of '+Math.round(f.size/1048576)+' MB',off/f.size*50);
+      return fileToDataUrl(f.slice(off,Math.min(f.size,off+chunk))).then(function(u){return api('api_uploadChunk',id,off,u.slice(u.indexOf(',')+1));})
+        .then(function(x){return send(x.next,0);},function(e){if(tries<3)return new Promise(function(res){setTimeout(res,3000);}).then(function(){return send(off,tries+1);});throw e;});
+    }
+    return send(0,0);
+  }).then(function(){
+    st('Getting it ready to write down…',52);
+    return api('api_uploadFinish',id);
+  }).then(function(r){
+    var item={session:r.session,mode:o.mode,question:o.question,name:f.name,pieces:r.pieces};
+    UPL.save(UPL.list().concat([item]));
+    return UPL.finish(item,function(t){var m=t.match(/(\d+) of (\d+)/);st(t,m?52+40*(+m[1])/(+m[2]):95);});
+  }).then(function(r){
+    keepAwake(false);UPL.busy=false;closeSheet();celebrate(20);
+    toast('📖 Added to Our Story'+(r&&r.recording?': "'+r.recording.title+'"':''),5000);
+    if(S.tab==='story'){renderStory();wireGear();}
+  }).catch(function(e){
+    keepAwake(false);UPL.busy=false;
+    st('Stopped: '+errMsg(e)+(UPL.list().length?' What was uploaded is saved; it will finish next time you open Our Story.':''),null);
+  });
+};
+UPL.finish=function(item,status){
+  return storyFinish(item.session,{mode:item.mode,question:item.question||'',text:''},status).then(function(r){UPL.drop(item.session);return r;});
+};
+UPL.resume=function(){
+  if(UPL.busy||!navigator.onLine)return;
+  var l=UPL.list();if(!l.length)return;
+  UPL.busy=true;
+  l.reduce(function(ch,item){return ch.then(function(){
+    return api('api_storyPending',item.session).then(function(p){
+      if(!p.found){UPL.drop(item.session);return;}   // already finished (maybe from the other phone)
+      return UPL.finish(item,function(t){var b=$('uplBox');if(b)b.innerHTML='<div class="card vcard"><b>⬆️ '+esc(item.name||'Uploaded recording')+'</b><div class="muted small">'+esc(t)+'</div></div>';})
+        .then(function(r){toast('📖 An uploaded recording was added to Our Story'+(r&&r.recording?': "'+r.recording.title+'"':''),5000);});
+    }).catch(function(){});
+  });},Promise.resolve()).then(function(){UPL.busy=false;var b=$('uplBox');if(b)b.innerHTML='';if(S.tab==='story'&&!S.rec&&UPL.list().length<l.length)renderStory();});
+};
+/* long uploaded recordings come down in 8 MB slices and are stitched back together on the phone */
+function loadBigMedia(id,onProgress){
+  if(mediaCache[id])return Promise.resolve(mediaCache[id]);
+  var parts=[],mime='audio/mp4',size=0;
+  function get(off){return api('api_mediaPart',id,off,8*1024*1024).then(function(r){size=r.size;mime=r.mime||mime;if(!r.b64)return;
+    var bin=atob(r.b64),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);parts.push(arr);off+=arr.length;
+    if(onProgress)onProgress(off,size);return off<size?get(off):null;});}
+  return get(0).then(function(){var u=URL.createObjectURL(new Blob(parts,{type:mime}));mediaCache[id]=u;return u;});
+}
+
 /* ---------------- our family tree ---------------- */
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function fmtMD(d,withYear){if(!d)return '';var y=+d.slice(0,4),m=+d.slice(5,7),dd=+d.slice(8,10);if(!m)return '';return MONTHS[m-1].slice(0,3)+' '+dd+(withYear&&y?', '+y:'');}
@@ -1414,18 +1647,26 @@ function editPerson(p){
   };
 }
 function openMoment(m){
-  m=m||{};
+  m=m||{};var photos=(m.photos||[]).slice();
   openSheet('<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>'+(m.id?'A moment in our story':'Add a moment')+'</h2><button class="iconbtn" id="cX">'+I.x+'</button></div>'+
     '<label class="lbl">What happened?</label><input class="field" id="mTitle" placeholder="The night we met" value="'+esc(m.title)+'">'+
     '<label class="lbl">When?</label><input class="field" id="mWhen" placeholder="June 12, 2010 · summer 2009 · around 2004" value="'+esc(m.when)+'">'+
     '<label class="lbl">Where?</label><input class="field" id="mPlace" placeholder="Honolulu, Hawaii" value="'+esc(m.place)+'">'+
     '<label class="lbl">The story</label><textarea class="box handbox" id="mDet" style="min-height:180px" placeholder="Tell it like you\'d tell it at the dinner table…">'+esc(m.details)+'</textarea>'+
+    '<label class="lbl">Photos</label><div class="mgrid" id="mPh"></div><button class="btn soft small" id="mAddPh" style="margin-top:8px">'+I.photo+' Add photos</button><span class="muted small" id="mPhSt" style="margin-left:8px"></span>'+
     '<div class="row" style="justify-content:space-between;margin-top:12px">'+(m.id?'<button class="btn ghost" id="mDel">'+I.trash+' Remove</button>':'<span></span>')+'<button class="btn" id="mSave">Save to our story</button></div>'+
     (m.id?'<div style="margin-top:10px"><button class="btn soft" id="mTalk">'+I.mic+' Talk more about this</button></div>':''));
   $('cX').onclick=closeSheet;
+  function fields(){return {id:m.id||'',title:$('mTitle').value,when:$('mWhen').value,place:$('mPlace').value,details:$('mDet').value,photos:photos};}
+  function photosChanged(){drawPh();if(m.id&&$('mTitle').value.trim())api('api_saveMoment',fields()).then(function(x){m.photos=x.photos;var i=(S.moments||[]).findIndex(function(y){return y.id===m.id;});if(i>=0)S.moments[i].photos=x.photos;if(S.tab==='story')drawTimeline();}).catch(function(e){toast(errMsg(e));});}
+  function drawPh(){var g=$('mPh');if(!g)return;g.innerHTML=photos.map(function(p,i){return '<button class="mgph" data-i="'+i+'" data-th="'+esc(p.thumb||p.id)+'"></button>';}).join('');
+    g.querySelectorAll('.mgph').forEach(function(b){b.onclick=function(){viewPhoto(photos,+b.getAttribute('data-i'),photosChanged);};});lazyThumbs(g);}
+  drawPh();
+  $('mAddPh').onclick=function(){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;
+    inp.onchange=function(){var btn=$('mAddPh');btn.disabled=true;uploadStoryPhotos(inp.files,function(t){if($('mPhSt'))$('mPhSt').textContent=t;}).then(function(add){photos=photos.concat(add);if($('mPhSt'))$('mPhSt').textContent=add.length?(m.id?'Saved ✓':'Tap Save to keep them'):'';btn.disabled=false;photosChanged();});};inp.click();};
   $('mSave').onclick=function(){
     var btn=this;btn.disabled=true;
-    api('api_saveMoment',{id:m.id||'',title:$('mTitle').value,when:$('mWhen').value,place:$('mPlace').value,details:$('mDet').value})
+    api('api_saveMoment',fields())
       .then(function(){closeSheet();if(!m.id)celebrate(18);toast('Saved to our story 📖');renderStory();wireGear();})
       .catch(function(e){toast(errMsg(e));btn.disabled=false;});
   };
@@ -1454,7 +1695,7 @@ function playRecording(r,btn){
   function next(){
     if(i>=parts.length){if(btn)btn.innerHTML=I.play+' Listen';return;}
     if(btn)btn.innerHTML='<span class="spinner" style="width:14px;height:14px"></span> Loading';
-    loadMediaUrl(parts[i].id).then(function(u){rplayer.src=u;rplayer.onended=function(){i++;next();};rplayer.play();if(btn)btn.innerHTML=I.stop+' Pause';})
+    (parts[i].big?loadBigMedia(parts[i].id,function(a,b){if(btn)btn.innerHTML='<span class="spinner" style="width:14px;height:14px"></span> Loading '+Math.round(a/b*100)+'%';}):loadMediaUrl(parts[i].id)).then(function(u){rplayer.src=u;rplayer.onended=function(){i++;next();};rplayer.play();if(btn)btn.innerHTML=I.stop+' Pause';})
       .catch(function(e){toast(errMsg(e));if(btn)btn.innerHTML=I.play+' Listen';});
   }
   next();

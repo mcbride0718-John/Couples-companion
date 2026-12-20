@@ -1519,8 +1519,7 @@ VAULT.resumeAll=function(quiet){
       VAULT.status(x.session,'Saving the audio to Drive…');
       return VAULT.parts(x.session).then(function(ps){if(!ps.length){var e=new Error('empty');e.empty=true;throw e;}return VAULT.uploadMissing(x.session);}).then(function(ok){
         if(!ok)throw new Error('offline');
-        VAULT.status(x.session,'Writing it down and adding it to Our Story… (long ones can take a few minutes)');
-        return api('api_storyFinish',x.session,{mode:x.mode,question:x.question||'',text:''});
+        return storyFinish(x.session,{mode:x.mode,question:x.question||'',text:''},function(t){VAULT.status(x.session,t);});
       }).then(function(r){
         return VAULT.remove(x.session).then(function(){toast('📖 A saved recording was added to Our Story'+(r&&r.recording?': "'+r.recording.title+'"':''),5000);});
       }).catch(function(e){
@@ -1551,6 +1550,24 @@ VAULT.download=function(session){
 };
 window.addEventListener('online',function(){setTimeout(function(){VAULT.resumeAll(true);},2000);});
 
+/* Finishing a recording: first redo any piece Google was too busy to write down, one piece per trip
+   (so nothing runs past Google's time limit), then write it up for Our Story. */
+function storyFinish(session,opts,status){
+  status=status||function(){};
+  function round(n){
+    return api('api_storyPending',session).then(function(r){
+      if(!r||!r.failed||!r.failed.length)return 0;
+      var left=r.failed.slice(),still=0,i=0;
+      return left.reduce(function(ch,idx){return ch.then(function(){i++;status('Writing down the missing pieces… '+i+' of '+left.length+(r.total?' (piece '+(idx+1)+' of '+r.total+')':''));
+        return api('api_storyRetryPart',session,idx).then(function(x){if(x&&!x.ok)still++;},function(){still++;});});},Promise.resolve())
+        .then(function(){return still&&n<1?new Promise(function(res){setTimeout(res,4000);}).then(function(){return round(n+1);}):still;});
+    }).catch(function(){return 0;});
+  }
+  return round(0).then(function(){
+    status('Writing it up and adding it to Our Story… (long ones can take a few minutes)');
+    return api('api_storyFinish',session,Object.assign({},opts,{allowGaps:true}));
+  });
+}
 var RECS={on:false};
 RECS.pick=function(){var t=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];for(var i=0;i<t.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t[i]))return t[i];}return '';};
 RECS.start=function(){
@@ -1627,7 +1644,7 @@ function processRecording(rec,session,ready,text){
   setOrb('thinking',steps[0]);var st=setInterval(function(){k=Math.min(k+1,steps.length-1);if(S.rec===rec&&S.tab==='story')setOrb('thinking',steps[k]);},6000);
   ready.then(function(){return text?true:VAULT.uploadMissing(session);}).then(function(ok){
       if(!ok){var e=new Error('offline');e.vault=true;throw e;}
-      return api('api_storyFinish',session,{mode:rec.mode,question:rec.question,text:text});})
+      return storyFinish(session,{mode:rec.mode,question:rec.question,text:text},function(t){if(S.rec===rec&&S.tab==='story'){clearInterval(st);setOrb('thinking',t);}});})
     .then(function(r){
       if(!text)VAULT.remove(session);
       clearInterval(st);rec.busy=false;

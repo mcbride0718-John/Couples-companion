@@ -446,6 +446,10 @@ nav.tabs button.on:after{content:"";position:absolute;bottom:-4px;width:5px;heig
 .pmrow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .upbar{height:12px;border-radius:999px;background:rgba(233,160,59,.2);overflow:hidden;margin-top:14px}
 .upbar span{display:block;height:100%;width:2%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px;transition:width .5s}
+.vtbub{display:flex;align-items:center;gap:8px}
+.vtbars{display:inline-flex;align-items:center;gap:3px;height:22px}
+.vtbars i{display:block;width:4px;height:22px;border-radius:3px;background:currentColor;opacity:.45;transform-origin:center;transition:transform .1s}
+.vtbars.on i{opacity:.95}
 .storyhero{background:linear-gradient(135deg,#fff7ec,#fde3cf)}
 .lettershow{background:#fffdf7;border-radius:10px;padding:24px 20px;box-shadow:var(--shadow);position:relative;animation:unfold .6s ease}
 @keyframes unfold{from{transform:scaleY(.2) translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -2175,16 +2179,16 @@ function drawChat(){
   var hf=c.mode!=='story'||handsFree();
   v.innerHTML='<div class="topbar"><div class="talkbar" style="width:100%"><span class="row" style="gap:14px"><label class="toggle"><span class="sw'+(voiceOn?' on':'')+'" id="spk"></span>'+I.speaker+' Voice</label>'+(c.mode==='story'?'<label class="toggle"><span class="sw'+(handsFree()?' on':'')+'" id="hfSw"></span>Hands-free</label>':'')+'</span></div></div>'+
     '<div class="orbwrap" style="padding-top:4px"><div class="orb'+(c.busy?' thinking':'')+'"></div><div class="orbname">'+(c.mode==='story'?'Our storyteller':esc(Cname()))+'</div><div class="orbstate">'+(c.busy?'thinking…':'')+'</div>'+
-    (SR?'<button class="bigmic floating'+(S.kb?' raised':'')+'" id="micBtn" aria-label="Talk">'+I.mic+'</button><div class="micstate" id="micState" style="display:none"></div><div class="muted small" id="micHint" style="text-align:center;padding:0 16px">'+micHintText(c)+'</div>':'<div class="muted small" style="text-align:center;padding:0 20px">Tip: tap the microphone on your keyboard to talk instead of typing.</div>')+
+    (SR||vtSupported()?'<button class="bigmic floating'+(S.kb?' raised':'')+'" id="micBtn" aria-label="Talk">'+I.mic+'</button><div class="micstate" id="micState" style="display:none"></div><div class="muted small" id="micHint" style="text-align:center;padding:0 16px">'+micHintText(c)+'</div>':'<div class="muted small" style="text-align:center;padding:0 20px">Tip: tap the microphone on your keyboard to talk instead of typing.</div>')+
     '</div><div class="bubbles" id="bubs"></div><div id="chatEnd" style="height:110px"></div><button class="endfloat'+(S.kb?' raised':'')+'" id="endChat">'+(c.mode==='story'?'📖 See our timeline':'✓ End &amp; save')+'</button>'+
-    '<div class="composer'+(SR&&!S.kb?' hidden':'')+'" id="comp"><textarea id="msg" rows="1" placeholder="Type, or use your keyboard\'s mic…"></textarea><button class="round primary" id="sendBtn" aria-label="Send">'+I.send+'</button></div>'+
-    (SR?'<div style="text-align:center;margin-top:8px"><button class="btn ghost small" id="kbBtn">'+I.kb+' '+(S.kb?'Hide keyboard':'Type instead')+'</button></div>':'');
+    '<div class="composer'+((SR||vtSupported())&&!S.kb?' hidden':'')+'" id="comp"><textarea id="msg" rows="1" placeholder="Type, or use your keyboard\'s mic…"></textarea><button class="round primary" id="sendBtn" aria-label="Send">'+I.send+'</button></div>'+
+    (SR||vtSupported()?'<div style="text-align:center;margin-top:8px"><button class="btn ghost small" id="kbBtn">'+I.kb+' '+(S.kb?'Hide keyboard':'Type instead')+'</button></div>':'');
   c.messages.forEach(function(m,i){if(i===0&&m.role==='user'&&/^(Today's question was:|I'd like to talk more about)/.test(m.text))return;addBubble(m.role==='user'?'me':'ai',m.text);});
   if(c.mode==='story'){var dr='';try{dr=localStorage.getItem('cc_story_draft')||'';}catch(e){}if(dr&&!LONG.on){S.kb=true;setTimeout(function(){if($('msg')){$('comp').classList.remove('hidden');$('msg').value=dr;toast('I saved what you were saying last time. Tap send when you\'re ready.',4500);}},300);}}
   if(c.busy)addBubble('ai typing',Cname()+' is thinking…');
   $('spk').onclick=function(){var on=!(S.boot.settings.voice!==false);S.boot.settings.voice=on;this.classList.toggle('on',on);if(!on)stopAudio();api('api_setSettings',{voice:on});};
   $('endChat').onclick=endChat;
-  if($('hfSw'))$('hfSw').onclick=function(){var on=!handsFree();try{localStorage.setItem('cc_handsfree',on?'1':'');}catch(e){}this.classList.toggle('on',on);if($('micHint'))$('micHint').textContent=micHintText(c);toast(on?'Hands-free on: after each question I\'ll start listening on my own':'Hands-free off: tap the mic when you\'re ready',3200);if(!on&&LONG.on&&!LONG.text&&!LONG.interim)stopLong(false);};
+  if($('hfSw'))$('hfSw').onclick=function(){var on=!handsFree();try{localStorage.setItem('cc_handsfree',on?'1':'');}catch(e){}this.classList.toggle('on',on);if($('micHint'))$('micHint').textContent=micHintText(c);toast(on?'Hands-free on: after each question I\'ll start listening on my own':'Hands-free off: tap the mic when you\'re ready',3200);if(!on&&LONG.on&&!longHasSpeech())stopLong(false);};
   var ta=$('msg');
   ta.oninput=function(){ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px';};
   ta.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();$('sendBtn').click();}};
@@ -2192,7 +2196,7 @@ function drawChat(){
   if($('kbBtn'))$('kbBtn').onclick=function(){S.kb=!S.kb;$('comp').classList.toggle('hidden',!S.kb);if($('micBtn'))$('micBtn').classList.toggle('raised',S.kb);if($('endChat'))$('endChat').classList.toggle('raised',S.kb);this.innerHTML=I.kb+' '+(S.kb?'Hide keyboard':'Type instead');if(S.kb)ta.focus();};
   if($('micBtn'))$('micBtn').onclick=function(){
     unlockAudio();
-    if(LONG.on){ if((LONG.text+LONG.interim).trim())finishLong(); else {stopVoice();setOrb('','paused. tap the mic when you\'re ready');} return; }
+    if(LONG.on){ if(longHasSpeech())finishLong(); else {stopVoice();setOrb('','paused. tap the mic when you\'re ready');} return; }
     stopAudio();S.voiceMode=true;startLong();
   };
 }
@@ -2206,13 +2210,14 @@ function sendChat(text,first){
   c.busy=true;var typing=addBubble('ai typing',Cname()+' is thinking…');setOrb('thinking','thinking…');
   var call=c.mode==='story'?api('api_storyChat',text,c.fresh):api('api_chat',c.id,text,c.mode);
   c.fresh=false;
-  call.then(function(r){
-    c.busy=false;c.id=r.chatId||'story';c.messages.push({role:'assistant',text:r.reply});
-    if(c.mode==='story'&&(r.added||r.updated)){var n=[];if(r.added)n.push(r.added+' new moment'+(r.added>1?'s':''));if(r.updated)n.push(r.updated+' updated');toast('📖 Our story: '+n.join(', '),3200);}
-    if(S.chat!==c||!$('bubs')){return;}
-    typing.remove();addBubble('ai',r.reply);
-    speak(r.reply);
-  }).catch(function(e){c.busy=false;typing.textContent=errMsg(e);typing.classList.remove('typing');setOrb('','');if(S.voiceMode)stopVoice();});
+  call.then(function(r){c.busy=false;gotReply(c,r,typing);}).catch(function(e){c.busy=false;typing.textContent=errMsg(e);typing.classList.remove('typing');setOrb('','');if(S.voiceMode)stopVoice();});
+}
+function gotReply(c,r,typing){
+  c.id=r.chatId||(c.mode==='story'?'story':c.id);c.messages.push({role:'assistant',text:r.reply});
+  if(c.mode==='story'&&(r.added||r.updated)){var n=[];if(r.added)n.push(r.added+' new moment'+(r.added>1?'s':''));if(r.updated)n.push(r.updated+' updated');toast('📖 Our story: '+n.join(', '),3200);}
+  if(S.chat!==c||!$('bubs')){return;}
+  typing.remove();addBubble('ai',r.reply);
+  speak(r.reply);
 }
 function endChat(){
   var c=S.chat;stopVoice();
@@ -2304,6 +2309,11 @@ function showLong(){
   var ce=$('chatEnd');if(ce)ce.scrollIntoView({block:'end'});else LONG.bub.scrollIntoView({block:'nearest'});
 }
 function startLong(){
+  if(LONG.on)return;
+  if(useVT()){startLongVT();return;}
+  startLongSR();
+}
+function startLongSR(){
   if(!SR||LONG.on)return;
   LONG.on=true;LONG.interim='';
   try{LONG.text=localStorage.getItem('cc_story_draft')||LONG.text||'';}catch(e){}
@@ -2331,6 +2341,7 @@ function runLong(){
   try{r.start();}catch(e){}
 }
 function stopLong(keepText){
+  if(LONG.vt){stopLongVT();return;}
   LONG.on=false;clearInterval(LONG.timer);LONG.timer=null;
   if(LONG.rec){try{LONG.rec.onend=null;LONG.rec.abort();}catch(e){}LONG.rec=null;}
   if(LONG.interim){LONG.text=(LONG.text+' '+LONG.interim).trim();LONG.interim='';}
@@ -2340,11 +2351,114 @@ function stopLong(keepText){
   if(!keepText){if(LONG.text&&$('msg')){$('msg').value=LONG.text;}LONG.text='';}
 }
 function finishLong(){
+  if(LONG.vt){finishLongVT();return;}
   var t=(LONG.text+' '+LONG.interim).trim();
   LONG.text='';LONG.interim='';stopLong(true);
   try{localStorage.removeItem('cc_story_draft');}catch(e){}
   if(!t){setOrb('','');return;}
   sendChat(t);
+}
+
+/* ---- Listening by recording (the default). The phone's own speech-to-text on Android lags and stops after pauses,
+   so instead we record your actual voice, watch the real microphone level to know when you've finished,
+   and send the recording to be written down and answered in one trip. ---- */
+var VT={};
+function vtSupported(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&(window.AudioContext||window.webkitAudioContext));}
+function liveWords(){try{return localStorage.getItem('cc_livewords')==='1';}catch(e){return false;}}
+function useVT(){return vtSupported()&&!liveWords();}
+function longHasSpeech(){return LONG.vt?!!VT.spoke:!!(LONG.text+' '+LONG.interim).trim();}
+function vtRelease(){
+  clearInterval(VT.timer);VT.timer=null;
+  if(VT.stream){try{VT.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}VT.stream=null;}
+  if(VT.ctx){try{VT.ctx.close();}catch(e){}VT.ctx=null;}
+}
+function vtTimes(){   // how long a quiet stretch means "I'm finished"
+  return S.chat&&S.chat.mode==='story'?{chime:7000,send:9500}:{chime:4500,send:7000};
+}
+function startLongVT(){
+  LONG.on=true;LONG.vt=true;VT={spoke:false,speechMs:0};
+  var b=$('micBtn');if(b){b.classList.add('done');b.innerHTML=I.check;}
+  var h=$('micHint');if(h)h.textContent=autoSend()?'I\'m listening. Take your time: pauses are fine. When you go quiet for a few seconds I\'ll chime, then answer. Or tap ✓.':'I\'m listening, take all the time you need. Tap ✓ when you\'ve finished.';
+  setOrb('listening','getting the mic ready…');keepAwake(true);
+  navigator.mediaDevices.getUserMedia({audio:micConstraints(false)}).then(function(stream){
+    if(!LONG.on||!LONG.vt){stream.getTracks().forEach(function(t){t.stop();});return;}
+    VT.stream=stream;
+    var mime=['audio/webm;codecs=opus','audio/mp4','audio/webm',''].find(function(t){return !t||MediaRecorder.isTypeSupported(t);});
+    var mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+    VT.mr=mr;VT.chunks=[];mr.ondataavailable=function(e){if(e.data&&e.data.size)VT.chunks.push(e.data);};
+    mr.start(1000);
+    var A=window.AudioContext||window.webkitAudioContext;VT.ctx=new A();
+    var src=VT.ctx.createMediaStreamSource(stream),an=VT.ctx.createAnalyser();an.fftSize=1024;src.connect(an);
+    VT.an=an;VT.buf=new Float32Array(an.fftSize);VT.noise=0.004;VT.t0=Date.now();VT.last=Date.now();VT.chimed=false;VT.ignore=0;VT.lvl=0;
+    setOrb('listening','listening…');showVT();
+    VT.timer=setInterval(vtTick,100);
+  }).catch(function(){LONG.on=false;LONG.vt=false;startLongSR();});   // no recorder: fall back to the phone's speech-to-text
+}
+function vtTick(){
+  if(!LONG.on||!VT.an)return;
+  if(VT.ctx&&VT.ctx.state==='suspended'){try{VT.ctx.resume();}catch(e){}}
+  VT.an.getFloatTimeDomainData(VT.buf);
+  var sum=0;for(var i=0;i<VT.buf.length;i++)sum+=VT.buf[i]*VT.buf[i];
+  var rms=Math.sqrt(sum/VT.buf.length), now=Date.now();
+  VT.noise=Math.min(VT.noise*1.003,Math.max(rms,0.0015));      // follows the quietest sound in the room (a TV, a fan…)
+  var talking=rms>Math.max(0.012,VT.noise*2.8)&&now>VT.ignore;
+  VT.lvl=VT.lvl*0.6+Math.min(1,rms*12)*0.4;
+  if(talking){VT.last=now;VT.speechMs+=100;if(VT.speechMs>=500)VT.spoke=true;if(VT.chimed){VT.chimed=false;setOrb('listening','listening…');}}
+  showVT();
+  var secs=(now-VT.t0)/1000;
+  if(secs>15*60){finishLong();return;}                            // very long turns go in at 15 minutes
+  if(!autoSend())return;
+  var quiet=now-VT.last,T=vtTimes();
+  if(!VT.spoke){if(secs>90&&handsFree()&&S.chat&&S.chat.mode==='story'){stopVoice();setOrb('','paused. tap the mic when you\'re ready');}return;}
+  if(quiet>T.chime&&!VT.chimed){VT.chimed=true;VT.ignore=now+700;chime();setOrb('listening','sending in a moment… keep talking if you\'re not done');}
+  if(quiet>T.send)finishLong();
+}
+function showVT(){
+  if(!LONG.bub)LONG.bub=addBubble('me typing livetalk vtbub','');
+  var s=Math.floor((Date.now()-(VT.t0||Date.now()))/1000), bars='';
+  for(var i=0;i<5;i++){var h=Math.max(0.15,Math.min(1,VT.lvl*(1.3-Math.abs(2-i)*0.25)));bars+='<i style="transform:scaleY('+h.toFixed(2)+')"></i>';}
+  LONG.bub.innerHTML='<span class="vtbars'+(VT.lvl>0.12?' on':'')+'">'+bars+'</span> '+(VT.spoke?'I\'m hearing you':'Listening')+' · '+Math.floor(s/60)+':'+('0'+s%60).slice(-2);
+}
+function stopLongVT(){
+  LONG.on=false;LONG.vt=false;
+  if(VT.mr&&VT.mr.state!=='inactive'){VT.mr.ondataavailable=null;try{VT.mr.stop();}catch(e){}}
+  vtRelease();
+  if(LONG.bub){LONG.bub.remove();LONG.bub=null;}
+  var b=$('micBtn');if(b){b.classList.remove('done');b.innerHTML=I.mic;}
+  var h=$('micHint');if(h&&S.chat)h.textContent=micHintText(S.chat);
+}
+function finishLongVT(){
+  var spoke=VT.spoke,mr=VT.mr,chunks=VT.chunks||[],secs=Math.round((Date.now()-(VT.t0||Date.now()))/1000);
+  LONG.on=false;LONG.vt=false;clearInterval(VT.timer);VT.timer=null;
+  var b=$('micBtn');if(b){b.classList.remove('done');b.innerHTML=I.mic;}
+  var h=$('micHint');if(h&&S.chat)h.textContent=micHintText(S.chat);
+  if(LONG.bub){LONG.bub.remove();LONG.bub=null;}
+  if(!mr||!spoke){if(mr&&mr.state!=='inactive'){mr.ondataavailable=null;try{mr.stop();}catch(e){}}vtRelease();setOrb('','');return;}
+  var done=new Promise(function(res){mr.onstop=res;});
+  try{mr.requestData();}catch(e){}
+  try{mr.stop();}catch(e){}
+  done.then(function(){vtRelease();sendVoice(new Blob(chunks,{type:mr.mimeType||'audio/webm'}),secs);});
+}
+function sendVoice(blob,secs,bub){
+  var c=S.chat;if(!c)return;
+  bub=bub||addBubble('me','');
+  bub.innerHTML='🎙️ '+Math.floor(secs/60)+':'+('0'+secs%60).slice(-2)+' <span class="muted">· writing it down…</span>';
+  c.busy=true;var typing=addBubble('ai typing',Cname()+' is listening…');setOrb('thinking','writing down what you said…');
+  fileToDataUrl(blob).then(function(u){
+    var fresh=c.fresh;c.fresh=false;
+    return api('api_chatVoice',c.id||'',u.slice(u.indexOf(',')+1),blob.type,c.mode,fresh);
+  }).then(function(r){
+    c.busy=false;
+    if(r.empty){bub.remove();typing.remove();setOrb('','I didn\'t catch any words that time. Tap the mic and try again?');if(S.voiceMode&&autoSend()&&c.mode!=='story')setTimeout(function(){if(S.chat===c&&!c.busy&&S.voiceMode)startLong();},1500);return;}
+    var heard=fixNames(r.heard||'');
+    bub.textContent=heard;
+    c.messages.push({role:'user',text:heard});
+    gotReply(c,r,typing);
+  }).catch(function(e){
+    c.busy=false;typing.remove();setOrb('','');
+    bub.innerHTML='🎙️ <span class="muted">'+esc(errMsg(e))+'</span> <button class="btn soft small vtretry">Try again</button>';
+    bub.querySelector('.vtretry').onclick=function(){sendVoice(blob,secs,bub);};
+  });
 }
 
 /* voice in */
@@ -2513,11 +2627,14 @@ function micCard(){
     '<select class="field" id="mDev"><option value="">Phone\'s built-in microphone</option>'+(m.id?'<option value="'+esc(m.id)+'" selected>'+esc(m.label||'Chosen microphone')+'</option>':'')+'</select>'+
     '<div class="row" style="margin-top:8px"><button class="btn soft small" id="mFind">Find my microphones</button><button class="btn ghost small" id="mTest">Test it</button></div><div id="mTestBox" class="hidden" style="margin-top:10px"><div class="sideRow" id="mRowL"><div class="sideTag">LEFT</div><div class="sideName" id="mNameL"></div><div class="sideMeter"><div></div></div></div><div class="sideRow" id="mRowR"><div class="sideTag">RIGHT</div><div class="sideName" id="mNameR"></div><div class="sideMeter"><div></div></div></div><div class="sideSay" id="mSay">Tap or talk into one mic at a time…</div><div class="row" style="margin-top:8px"><button class="btn soft small" id="mSwap">⇄ Swap who is on the left</button></div></div>'+
     voiceBox()+
+    '<label class="toggle" style="margin-top:14px"><span class="sw'+(liveWords()?' on':'')+'" id="mLive"></span>Show my words on screen while I talk</label>'+
+    '<p class="small muted" style="margin:4px 0 0">Off (recommended): Lemonade records your voice and writes it down when you finish, so nothing gets cut off. On: the older way, words appear as you talk but can lag and stop early on Android.</p>'+
     '<label class="toggle" style="margin-top:14px"><span class="sw'+(m.stereo?' on':'')+'" id="mSt"></span>Two-person mic (one on each of us)</label>'+
     '<div id="mStBox" class="'+(m.stereo?'':'hidden')+'"><p class="small muted" style="margin:8px 0 6px">Used in <b>Remember together</b>. It records in stereo so each voice stays on its own side.</p><label class="lbl" style="margin-top:4px">The LEFT mic is on</label><select class="field" id="mLeft"><option value="john"'+(m.left!=='heidi'?' selected':'')+'>'+esc(nm('john'))+'</option><option value="heidi"'+(m.left==='heidi'?' selected':'')+'>'+esc(nm('heidi'))+'</option></select></div>'+
     '<p class="small muted" style="margin-top:10px"><b>Tip:</b> the test keeps running until you tap Stop. Talk into one mic at a time: its side lights up. If both sides always move together, set your mic receiver to <b>stereo</b> (sometimes called "split" or "L/R") mode, then test again.</p><p class="small muted" style="margin-top:6px">Note: the quick-talk listening in Talk uses whatever microphone your phone picks; story recordings and voice notes use the one chosen here.</p></div>';
 }
 function wireMic(){
+  if($('mLive'))$('mLive').onclick=function(){var on=!liveWords();try{localStorage.setItem('cc_livewords',on?'1':'');}catch(e){}this.classList.toggle('on',on);toast(on?'Words will show as you talk (the older way)':'Recording mode: nothing gets cut off',3000);};
   function fill(){
     return navigator.mediaDevices.enumerateDevices().then(function(ds){
       var ins=ds.filter(function(d){return d.kind==='audioinput';}), m=micPref(), sel=$('mDev');if(!sel)return;

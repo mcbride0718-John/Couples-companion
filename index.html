@@ -2384,7 +2384,7 @@ function startLongVT(){
     if(!LONG.on||!LONG.vt){stream.getTracks().forEach(function(t){t.stop();});return;}
     VT.stream=stream;
     var mime=['audio/webm;codecs=opus','audio/mp4','audio/webm',''].find(function(t){return !t||MediaRecorder.isTypeSupported(t);});
-    var mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+    var mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:48000}:{audioBitsPerSecond:48000});   // good keepsake quality, still small
     VT.mr=mr;VT.chunks=[];mr.ondataavailable=function(e){if(e.data&&e.data.size)VT.chunks.push(e.data);};
     mr.start(1000);
     var A=window.AudioContext||window.webkitAudioContext;VT.ctx=new A();
